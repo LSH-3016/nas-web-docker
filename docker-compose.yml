@@ -1,0 +1,36 @@
+version: '3.3'
+
+services:
+  backend:
+    image: lsh3016/nas-back:1
+    container_name: nas-backend
+    privileged: true
+    ports:
+      - "8081:8080"
+    volumes:
+      - /volume2/Private:/nas-data:rw
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - NAS_ROOT=/nas-data
+      - PORT=8080
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      - nas-network
+
+  frontend:
+    depends_on:
+      - backend
+    image: lsh3016/nas-front:1
+    container_name: nas-frontend
+    ports:
+      - "3001:80"
+    environment:
+      - REACT_APP_API_URL=http://backend:8080
+    restart: unless-stopped
+    networks:
+      - nas-network
+
+networks:
+  nas-network:
+    driver: bridge
